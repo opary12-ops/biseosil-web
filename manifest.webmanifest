@@ -1,0 +1,27 @@
+{
+  "name": "라파엘라 비서실",
+  "short_name": "라파엘라 비서실",
+  "description": "지환 님 전용 라파엘라 비서실 — 오피스 맵, 회의실, 작업실, 비서현황, AI한도, 메모를 한곳에서.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F2EA",
+  "theme_color": "#4F8F69",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
