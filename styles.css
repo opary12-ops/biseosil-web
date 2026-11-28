@@ -1174,6 +1174,12 @@ textarea:focus-visible {
 
 /* ── 큰 화면 ──────────────────────────────────────────── */
 
+/* 홈 화면 앱(standalone)에서는 상태바 높이를 므쨍지 못 느리는 경우가 있어
+   최소 여백을 한 번 더 보장합니다. */
+@media (display-mode: standalone) {
+  .app { padding-top: calc(22px + max(env(safe-area-inset-top, 0px), 12px)); }
+}
+
 @media (min-width: 520px) {
   .app {
     padding:
