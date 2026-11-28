@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="라파엘라 비서실" />
 <meta name="description" content="지환 님 전용 라파엘라 비서실 — 오피스 맵, 회의실, 작업실, 비서현황, AI한도, 메모를 한곳에서." />
 <title>라파엘라 비서실</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234F8F69'/%3E%3Cpath d='M20 17h24M20 31h24M20 45h24M44 17v14M20 31v14' stroke='%23FFFCF6' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png" />
 <link rel="apple-touch-icon" href="assets/icon-192.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="stylesheet" href="styles.css" />
@@ -23,9 +23,7 @@
   <header class="app-header">
     <div class="brand">
       <span class="brand-badge" aria-hidden="true">
-        <svg viewBox="0 0 64 64" role="presentation" focusable="false">
-          <path d="M18 16h28M18 31h28M18 46h28M46 16v15M18 31v15" />
-        </svg>
+        <img src="assets/rafaela-avatar.png" width="108" height="108" alt="" />
       </span>
       <div class="brand-text">
         <h1>라파엘라 비서실</h1>
@@ -92,6 +90,15 @@
       </figure>
 
       <article class="room-card" id="room-card" aria-live="polite"><!-- JS --></article>
+
+      <section class="order-block" id="office-orders" aria-labelledby="office-orders-title">
+        <div class="order-block-head">
+          <h3 class="section-title" id="office-orders-title">지휘실에서 받은 지시 <span class="count" id="office-order-count">0건</span></h3>
+          <button class="mini-btn" type="button" id="open-order-office">지시 남기기</button>
+        </div>
+        <ul class="order-list" id="order-list-office"><!-- JS --></ul>
+        <p class="hint">적어 둔 지시는 <b>이 브라우저에 저장되는 메모</b>입니다. 라파엘라에게 바로 실행을 맡기시려면 피클 채팅에 말씀해 주세요.</p>
+      </section>
     </section>
 
     <!-- 회의실 -->
@@ -175,8 +182,9 @@
         </li>
       </ul>
 
-      <h3 class="section-title">지휘실에서 받은 지시</h3>
+      <h3 class="section-title">지휘실에서 받은 지시 <span class="count" id="work-order-count">0건</span></h3>
       <ul class="order-list" id="order-list"><!-- JS --></ul>
+      <p class="hint">이 목록은 이 브라우저에 저장되는 메모입니다. 라파엘라에게 바로 실행을 맡기시려면 피클 채팅에 말씀해 주세요.</p>
 
       <h3 class="section-title">오늘 처리한 일</h3>
       <ul class="done-list">
@@ -215,9 +223,7 @@
 
       <article class="profile-card">
         <span class="avatar" aria-hidden="true">
-          <svg viewBox="0 0 64 64" role="presentation" focusable="false">
-            <path d="M18 16h28M18 31h28M18 46h28M46 16v15M18 31v15" />
-          </svg>
+          <img src="assets/rafaela-avatar.png" width="120" height="120" alt="" />
         </span>
         <div class="profile-body">
           <p class="profile-name">라파엘라 <span class="profile-badge">베이직</span></p>
@@ -335,7 +341,7 @@
   <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="order-title">
     <div class="sheet-grip" aria-hidden="true"></div>
     <h2 id="order-title">지휘실에서 지시하기</h2>
-    <p class="sheet-sub">오늘 라파엘라에게 맡길 일을 적어 주세요. 적은 지시는 작업실에 쌓입니다.</p>
+    <p class="sheet-sub">오늘 라파엘라에게 맡길 일을 적어 주세요. 적은 지시는 오피스 맵과 작업실 목록에 함께 남습니다.<br />이 브라우저에 저장되는 메모이며, 라파엘라에게 바로 실행을 맡기시려면 피클 채팅에 말씀해 주세요.</p>
 
     <div class="quick-row" id="quick-row">
       <button type="button" class="quick">이번 주 일정 정리</button>

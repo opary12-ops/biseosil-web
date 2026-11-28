@@ -158,6 +158,12 @@
   /* ── 지시(오더) ──────────────────────────────────────── */
   let orders = store.get(K.orders, []);
 
+  /* 작업실 탭과 오피스 맵 탭이 같은 목록을 함께 바라봅니다 */
+  const ORDER_TARGETS = [
+    { list: '#order-list', count: '#work-order-count' },
+    { list: '#order-list-office', count: '#office-order-count' }
+  ];
+
   function saveOrders() { store.set(K.orders, orders); }
 
   function addOrder(text) {
@@ -179,36 +185,103 @@
   }
 
   function renderOrders() {
-    const list = $('#order-list');
-    if (!list) return;
-    list.textContent = '';
-    if (!orders.length) {
-      const p = document.createElement('li');
-      p.className = 'empty-note';
-      p.textContent = '아직 남긴 지시가 없습니다. 오피스 맵에서 “지휘실에서 지시하기”를 눌러 보세요.';
-      list.appendChild(p);
+    ORDER_TARGETS.forEach(({ list: sel, count }) => {
+      const badge = count ? $(count) : null;
+      if (badge) badge.textContent = `${orders.length}건`;
+
+      const list = $(sel);
+      if (!list) return;
+      list.textContent = '';
+
+      if (!orders.length) {
+        const p = document.createElement('li');
+        p.className = 'empty-note';
+        p.textContent = '아직 남긴 지시가 없습니다. “지휘실에서 지시하기”를 눌러 한 줄 적어 보세요.';
+        list.appendChild(p);
+        return;
+      }
+
+      [...orders].reverse().forEach((o) => {
+        const li = document.createElement('li');
+        li.className = 'order-item';
+        li.dataset.id = o.id;
+
+        const p = document.createElement('p');
+        p.textContent = o.text;
+
+        const time = document.createElement('time');
+        time.textContent = o.at;
+
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'copy';
+        copy.textContent = '복사';
+        copy.setAttribute('aria-label', `지시 복사: ${o.text}`);
+        copy.addEventListener('click', () => copyOrder(o.text, copy));
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'del';
+        del.textContent = '✕';
+        del.setAttribute('aria-label', '지시 지우기');
+        del.addEventListener('click', () => removeOrder(o.id));
+
+        li.append(p, time, copy, del);
+        list.appendChild(li);
+      });
+    });
+  }
+
+  /* 지시 복사 — 피클 채팅에 붙여 넣기 쉽게 */
+  function copyOrder(text, btn) {
+    const done = (ok) => {
+      btn.textContent = ok ? '복사됨' : '복사 실패';
+      btn.classList.toggle('is-copied', ok);
+      setTimeout(() => {
+        btn.textContent = '복사';
+        btn.classList.remove('is-copied');
+      }, 1600);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(fallbackCopy(text)));
       return;
     }
-    [...orders].reverse().forEach((o) => {
-      const li = document.createElement('li');
-      li.className = 'order-item';
+    done(fallbackCopy(text));
+  }
 
-      const p = document.createElement('p');
-      p.textContent = o.text;
+  function fallbackCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
 
-      const time = document.createElement('time');
-      time.textContent = o.at;
-
-      const del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'del';
-      del.textContent = '✕';
-      del.setAttribute('aria-label', '지시 지우기');
-      del.addEventListener('click', () => removeOrder(o.id));
-
-      li.append(p, time, del);
-      list.appendChild(li);
-    });
+  /* 새 지시가 보이도록 그 패널의 목록으로 데려다줍니다 */
+  function revealOrders() {
+    const panel = $('.panel.is-active');
+    if (!panel) return;
+    const list = $('.order-list', panel);
+    if (!list) return;
+    const block = list.closest('.order-block') || list;
+    if (typeof block.scrollIntoView === 'function') {
+      block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    const first = $('.order-item', list);
+    if (first) {
+      first.classList.add('is-new');
+      setTimeout(() => first.classList.remove('is-new'), 2600);
+    }
   }
 
   /* ── 오피스 맵 ───────────────────────────────────────── */
@@ -255,7 +328,7 @@
       { label: '오늘 처리 완료', value: '3건 · 받은편지함 정리, 대시보드 다듬기, 알림 등록' }
     ];
     if (orders.length) {
-      items.unshift({ label: '받은 지시', value: `${orders.length}건 · 작업실에 정리됨` });
+      items.unshift({ label: '받은 지시', value: `${orders.length}건 · 바로 아래 목록` });
     } else {
       items.push({ label: '받은 지시', value: '아직 없음', empty: true });
     }
@@ -376,6 +449,7 @@
   }
 
   $('#open-order')?.addEventListener('click', openModal);
+  $('#open-order-office')?.addEventListener('click', openModal);
   $$('[data-close]', modal).forEach((el) => el.addEventListener('click', closeModal));
 
   document.addEventListener('keydown', (e) => {
@@ -394,7 +468,7 @@
     if (addOrder(orderInput.value)) {
       orderInput.value = '';
       closeModal();
-      showTab('work');
+      setTimeout(revealOrders, 90);
     } else {
       orderInput.focus();
     }
